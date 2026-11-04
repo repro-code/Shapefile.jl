@@ -175,6 +175,12 @@
         @test !hasproperty(t, :G1)  # other geometry column was not written
     end
 
+    @testset "Writer is type-stable" begin
+        w = Shapefile.Writer([Point(0, 0), Point(1, 1)], [(; V = 1), (; V = 2)])
+        @test w isa Shapefile.Writer{Vector{Point}, Vector{@NamedTuple{V::Int}}}
+        @test @inferred(Shapefile.write(tempname(), w)) isa Int
+    end
+
 for i in eachindex(test_tuples)[1:end-1] # We don't write 15 - multipatch
 
     i == 2 && continue # skip case of only missing data
