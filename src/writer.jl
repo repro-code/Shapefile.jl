@@ -11,9 +11,9 @@ Prepared data for writing as shapefile.
 - `tbl` must be a Tables.jl table of features associated with the `geoms`.
 - `crs` can be `nothing` or something that can be converted to `GeoFormatTypes.ESRI.WellKnownText{GeoFormatTypes.CRS}`.
 """
-struct Writer
-    geoms       # iterator of geometries (.shp/.shx)
-    features    # Tables.jl table with same number of rows as geoms (.dbf)
+struct Writer{G, F}
+    geoms::G       # iterator of geometries (.shp/.shx)
+    features::F    # Tables.jl table with same number of rows as geoms (.dbf)
     crs::Union{Nothing, GFT.ESRIWellKnownText{GFT.CRS}}  # (.prj)
 
     function Writer(geoms, feats = emptytable(geoms), crs=nothing)
@@ -46,7 +46,8 @@ struct Writer
 
         ngeoms == nfeats || error("Number of geoms does not match number of features.  Found: $ngeoms ≠ $nfeats.")
 
-        new(geoms, feats, writable_crs)
+        # Typed fields let the compiler see all of `write`, which `juliac --trim` needs
+        new{typeof(geoms), typeof(feats)}(geoms, feats, writable_crs)
     end
 end
 
